@@ -1,0 +1,28 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /favorites/{favoriteId} {
+      allow read: if true;
+
+      allow create: if request.resource.data.keys().hasOnly([
+          'recipeId',
+          'name',
+          'category',
+          'imageURL',
+          'addedAt'
+        ])
+        && request.resource.data.recipeId is string
+        && request.resource.data.name is string
+        && request.resource.data.category is string
+        && (request.resource.data.imageURL == null || request.resource.data.imageURL is string)
+        && request.resource.data.addedAt is timestamp;
+
+      allow update, delete: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
